@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workbench-v3'
+const CACHE_NAME = 'workbench-v4'
 // 用 SW 的注册 scope 作为基准，兼容 GitHub Pages 的子路径（/repo/）
 const BASE = new URL('./', self.registration.scope).pathname
 const shell = (p) => BASE + p
@@ -8,7 +8,6 @@ const APP_SHELL = [
   shell('manifest.webmanifest'),
   shell('icons/icon-192.png'),
   shell('icons/icon-512.png'),
-  shell('vendor/mammoth.browser.min.js'),
 ]
 
 self.addEventListener('install', (event) => {
@@ -45,7 +44,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 静态资源：缓存优先
+  // 静态资源：缓存优先（vendor/mammoth 等按需资源首次请求后自动缓存）
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached
