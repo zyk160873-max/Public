@@ -1,60 +1,28 @@
-const CACHE_NAME = 'workbench-v7'
-// 用 SW 的注册 scope 作为基准，兼容 GitHub Pages 的子路径（/repo/）
-const BASE = new URL('./', self.registration.scope).pathname
-const shell = (p) => BASE + p
-const APP_SHELL = [
-  shell(''),
-  shell('index.html'),
-  shell('manifest.webmanifest'),
-  shell('icons/icon-192.png'),
-  shell('icons/icon-512.png'),
-]
+﻿const base = self.registration.scope
+const prefix = 'personal-workbench:' + base + ':'
+const version = prefix + 'v9'
+const files = ['index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
+  'vendor/mammoth.browser.min.js','assets/app-v4.js','assets/tools.js',
+  'assets/index-9yVi0gGJ.css','assets/tools.css'].map(path=>new URL(path,base).href)
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()),
-  )
+self.addEventListener('install', event=>{
+  event.waitUntil(caches.open(version)
+    .then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:'reload'}))))
+    .then(()=>self.skipWaiting()))
+})
+self.addEventListener('activate', event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys
+    .filter(key=>key.startsWith(prefix) && key!==version)
+    .map(key=>caches.delete(key)))).then(()=>self.clients.claim()))
+})
+self.addEventListener('fetch', event=>{
+  const request = event.request
+  if(request.method!=='GET') return
+  const url = new URL(request.url)
+  url.search = ''
+  const path = url.href===base ? files[0] : url.href
+  if(!files.includes(path)) return
+  event.respondWith(caches.open(version).then(async cache=>
+    (await cache.match(path)) || fetch(request)))
 })
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
-    ).then(() => self.clients.claim()),
-  )
-})
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request
-  if (req.method !== 'GET') return
-  const url = new URL(req.url)
-
-  // 跨域请求（招聘 API 等）：只走网络，不缓存
-  if (url.origin !== self.location.origin) return
-
-  // 导航请求：网络优先，离线回退到缓存的 index.html
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone()
-        caches.open(CACHE_NAME).then((cache) => cache.put(shell('index.html'), copy))
-        return res
-      }).catch(() => caches.match(shell('index.html'))),
-    )
-    return
-  }
-
-  // 静态资源：缓存优先（vendor/mammoth 等按需资源首次请求后自动缓存）
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached
-      return fetch(req).then((res) => {
-        if (res.ok && url.origin === self.location.origin) {
-          const copy = res.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy))
-        }
-        return res
-      })
-    }),
-  )
-})
