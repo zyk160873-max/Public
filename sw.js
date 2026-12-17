@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workbench-v4'
+const CACHE_NAME = 'workbench-v6'
 // 用 SW 的注册 scope 作为基准，兼容 GitHub Pages 的子路径（/repo/）
 const BASE = new URL('./', self.registration.scope).pathname
 const shell = (p) => BASE + p
