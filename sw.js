@@ -1,9 +1,9 @@
 ﻿const base = self.registration.scope
 const prefix = 'personal-workbench:' + base + ':'
-const version = prefix + 'v9'
+const version = prefix + 'v10'
 const files = ['index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
   'vendor/mammoth.browser.min.js','assets/app-v4.js','assets/tools.js',
-  'assets/index-9yVi0gGJ.css','assets/tools.css'].map(path=>new URL(path,base).href)
+  'assets/index-9yVi0gGJ.css','assets/tools.css','assets/desk.js','assets/desk.css','assets/forest.svg'].map(path=>new URL(path,base).href)
 
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(version)
@@ -25,4 +25,3 @@ self.addEventListener('fetch', event=>{
   event.respondWith(caches.open(version).then(async cache=>
     (await cache.match(path)) || fetch(request)))
 })
-

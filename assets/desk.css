@@ -1,0 +1,171 @@
+html:root[data-theme=dark] {
+  color-scheme:dark; --bg:#0e1012; --surface:#191c1f; --surface-2:#121517; --text:#f3f5f6;
+  --muted:#a7afb7; --accent:#c3f86a; --accent-soft:#2d3923; --border:#303439;
+  --ring-track:#44494d; --shadow:none; --on:#141913
+}
+html:root[data-theme=light] {
+  color-scheme:light; --bg:#f5f1e7; --surface:#fffdf7; --surface-2:#f5f1e7; --text:#35372e;
+  --muted:#756c5d; --accent:#ad4026; --accent-soft:#f6e4d5; --border:#dcd6c7; --danger:#a53722;
+  --shadow:none; --on:white
+}
+body {font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+.app-shell {padding-top:env(safe-area-inset-top)}
+.container {max-width:1250px;width:95%}
+button,input,textarea,select {font-family:inherit}
+button {cursor:pointer}
+button:hover {filter:brightness(1.1)}
+button:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.mast,.brand,.mast nav,.headline,.numbers,.axis,.daily-summary,.day-label {display:flex;align-items:center;gap:12px}
+.mast,.headline,.axis,.daily-summary {justify-content:space-between}
+.mast {padding:22px 0;border-bottom:1px solid var(--border)}
+.brand {font-size:20px;letter-spacing:-.5px;font-weight:750}
+.mast nav {gap:clamp(14px,2.3vw,36px)}
+.mast button,.period {color:var(--muted);background:transparent;border:0;font-size:14px;padding:6px 0;white-space:nowrap}
+.mast button[aria-pressed=true],.mast button:hover {color:var(--accent)}
+.mast button[aria-pressed=true] {font-weight:700;box-shadow:0 2px var(--accent)}
+.mast .switch-mode,.period {border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px}
+.mast .switch-mode {color:var(--text);background:var(--surface)}
+.headline {margin:24px 0}
+.headline h1,.headline p {margin:0}
+.headline h1 {font-size:28px;letter-spacing:-.5px}
+.headline p {font-size:14px;color:var(--muted);margin-top:5px}
+.primary-btn {color:var(--on);font-weight:600}
+.headline .primary-btn {height:40px;padding:0 17px;font-size:14px;white-space:nowrap}
+.desk {display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.page-0,.page-1,.page-3 {grid-template-columns:minmax(0,1.75fr) minmax(325px,1fr)}
+.page-0 {grid-template-areas:"trend timer" "tasks habits" "links links"}
+.page-1 {grid-template-areas:"tasks habits"}
+.page-2 {grid-template-areas:"notes" "links"}
+.page-3 {grid-template-areas:"trend timer" "study study"}
+.page-4 {grid-template-areas:"finance"}
+.page-5 {grid-template-areas:"resume" "jobs"}
+.page-6 {grid-template-areas:"sync"}
+.slot {min-width:0}
+.widget {height:100%;border-radius:16px}
+.widget-header {border:0;padding:18px 22px 10px;gap:8px;flex-wrap:wrap}
+.widget-body {padding:12px 22px 21px}
+.widget-title {font-size:17px}
+.trend {display:flex;flex-direction:column}
+.numbers {gap:12%;font-size:13px;color:var(--muted);padding:8px 22px 5px}
+.numbers strong {display:block;color:var(--text);font-size:30px;line-height:1.45;font-weight:600}
+.numbers small {font-size:13px;color:var(--muted);margin-left:5px;font-weight:400}
+.numbers>div:first-child strong {color:var(--accent)}
+.plot {flex:1;min-height:126px;position:relative;margin:0 22px}
+.plot svg {position:absolute;inset:0;width:100%;height:100%}
+.axis {margin:0 18px 15px;font-size:12px;color:var(--muted);gap:0;text-align:center}
+.axis b {display:block;color:var(--text);font-weight:500}
+.pomodoro {gap:10px}
+.timer-ring {width:177px;height:177px;position:relative}
+.timer-ring:after {content:'';position:absolute;inset:-1px;border-radius:50%;background:repeating-conic-gradient(transparent 0deg 2.2deg,var(--surface) 2.2deg 5deg)}
+.timer-inner {position:relative;z-index:1;width:150px;height:150px}
+.timer-inner strong {font-size:40px;letter-spacing:-1.5px;font-weight:550;line-height:1.2}
+.timer-inner span,.pomodoro-foot {font-size:12px}
+.timer-controls {width:100%;gap:10px}
+.timer-controls .primary-btn {flex:1;height:39px;font-size:14px}
+.timer-controls .icon-btn {height:39px;width:39px}
+.habit-list {gap:20px}
+.habit-row {align-items:center;min-height:60px}
+.habit-head strong {font-size:14px}
+.habit-check,.checkbox {border-radius:50%}
+.checkbox {border-color:#91999f}
+.checkbox.checked {color:var(--on)}
+.pulse .habit-check[aria-label="取消今日打卡"] {background:var(--accent)!important;border-color:var(--accent)!important}
+.pulse .habit-check svg {stroke:#141913}
+.pulse .priority {background:#292e33;color:#d0d6dc}
+.pulse .priority-high {color:#ffad99;background:#402a29}
+.todo-item {border-bottom:1px solid var(--border);border-radius:0;min-height:46px;padding:6px 0}
+.todo-item:last-child {border:0}
+.task-detail .todo-text {font-size:14px}
+.task-editor input[type=time] {flex:1 1 90px}
+.daily-summary {margin-top:24px;border-top:1px solid var(--border);padding:18px 0 0;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.paper {font-family:Georgia,"KaiTi","Microsoft YaHei",serif}
+.paper .container {max-width:1140px}
+.paper .mast,.paper .daily-summary {border-color:var(--text);border-width:2px}
+.paper .mast button {font-size:16px}
+.paper .brand,.paper h2 {font-family:Georgia,"SimSun",serif;letter-spacing:1px}
+.paper .brand {font-size:23px}
+.paper .widget-title {font-size:20px}
+.paper .primary-btn {background:#354738;border-radius:4px}
+.paper .day-label {font-size:19px;gap:22px}
+.paper .day-label small {display:block;color:var(--muted);font-size:14px}
+.paper .day-label h1 {font-size:49px;letter-spacing:-2px}
+.paper .page-0 {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"tasks timer" "tasks journal" "habits journal" "links links";gap:28px 4vw}
+.paper .page-0 .widget:not(.timer .widget) {background:transparent;border:0;border-top:1px solid var(--text);border-radius:0}
+.paper .page-0 .widget-header {padding:15px 0 8px}
+.paper .page-0 .widget-body {padding:8px 0}
+.paper .page-0 h2 svg {display:none}
+.paper .task-detail .todo-text {font-size:16px}
+.paper .todo-item {min-height:58px}
+.paper .todo-due {font:13px Georgia,"Microsoft YaHei",sans-serif}
+.paper .page-0 .input,.paper .task-search {background:#fffdf78c}
+.paper .timer .widget {border-radius:0;background:#f1e0c2 url('./forest.svg') center/100% 100% no-repeat;border:7px solid #fffdf7;box-shadow:0 2px 9px #5b482229;height:280px;color:#34362d;transform:rotate(.85deg)}
+.paper .timer .widget-header {padding:18px 18px 0}
+.paper .timer .widget-body {padding:8px 18px}
+.paper .timer .widget-title {font-size:16px}
+.paper .pomodoro {align-items:flex-start;gap:8px}
+.paper .timer-ring,.paper .timer-inner {background:none!important;height:auto;width:auto;align-items:flex-start}
+.paper .timer-ring:after,.paper .timer-inner span {display:none}
+.paper .timer-inner strong {font:48px Georgia}
+.paper .timer-controls {width:170px}
+.paper .timer-controls button {height:34px}
+.paper .pomodoro-foot {color:#35372e;background:#fffdf7da;border-radius:5px;padding:4px 8px}
+.journal small {color:var(--muted)}
+.journal textarea {width:100%;border:0;background:repeating-linear-gradient(transparent 0 35px,var(--border) 35px 36px);outline-offset:-2px;color:var(--text);font:17px/36px Georgia,"KaiTi","Microsoft YaHei",serif;min-height:216px;resize:vertical;padding:0}
+.paper .habit-check {border-color:var(--accent)!important}
+.paper .habit-check[aria-label="取消今日打卡"] {background:var(--accent)!important}
+.paper .daily-summary {color:var(--text);font-size:16px}
+@media(max-width:940px){
+  .container {width:100%}
+  .mast {flex-wrap:wrap;padding:16px 0}
+  .mast nav {order:3;width:100%;gap:4px;justify-content:space-between}
+  .widget-header {padding:14px 14px 6px}
+  .widget-body {padding:10px 14px 16px}
+  .numbers {justify-content:space-between;gap:6px;padding:10px 14px}
+  .desk {gap:14px}
+  .paper .page-0 {gap:18px}
+}
+@media(max-width:760px){
+  .desk,.paper .page-0 {grid-template-columns:minmax(0,1fr)}
+  .page-0 {grid-template-areas:"trend" "timer" "tasks" "habits" "links"}
+  .paper .page-0 {grid-template-areas:"tasks" "habits" "timer" "journal" "links"}
+  .page-1 {grid-template-areas:"tasks" "habits"}
+  .page-3 {grid-template-areas:"study" "timer" "trend"}
+  .headline {margin:17px 0}
+  .headline h1 {font-size:22px}
+  .headline p {font-size:12px}
+  .headline .primary-btn {font-size:13px;padding:0 10px}
+  .numbers strong {font-size:23px}
+  .numbers small,.axis {font-size:11px}
+  .numbers,.paper .mast nav button {font-size:13px}
+  .plot,.axis {margin-inline:12px}
+  .plot circle {r:3px}
+  .paper .day-label {font-size:15px;gap:9px}
+  .paper .day-label h1 {font-size:32px}
+  .paper .day-label small {font-size:12px}
+  .paper .timer .widget {height:245px;transform:none}
+  .paper .timer .widget-header {padding:12px 12px 0}
+  .paper .timer .widget-body {padding:8px 12px}
+  .paper .timer-inner strong {font-size:39px}
+  .paper .brand {font-size:20px}
+  .paper .mast .switch-mode {font-size:14px}
+  .task-editor .input {font-size:12px}
+  .task-editor input[type=date] {flex-basis:125px}
+  .todo-item {gap:5px}
+  .todo-item .text-btn {padding-inline:2px}
+  .paper .daily-summary,.daily-summary {font-size:13px}
+}
+@media(max-width:360px){
+  .headline,.day-label {flex-wrap:wrap}
+  .paper .day-label h1 {font-size:27px}
+  .task-editor input[type=time] {flex-basis:120px}
+  .mast nav button {font-size:13px}
+}
+.slot[hidden] {display:none!important}
+@media(max-width:560px){
+  .task-editor {display:grid;grid-template-columns:1fr 1fr}
+  .task-editor input:first-child {grid-column:span 2}
+  .task-editor input[type=date],.task-editor input[type=time] {min-width:0;width:100%}
+  .task-editor .primary-btn {height:40px}
+  .task-editor button:last-child:nth-child(6) {grid-column:span 2}
+  .timer .widget-title {font-size:15px}
+}

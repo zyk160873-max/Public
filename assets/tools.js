@@ -1,23 +1,6 @@
 ﻿export function createTools(React, store, Widget, Icon, today) {
   const {createElement: h, useState, useEffect, useRef} = React
-  const views = ['全部','日常','学习','财务','求职','同步']
-  const key = 'workbench.view.v1'
-  function Navigation() {
-    const [view, select] = useState(() => {
-      try { return Math.max(0, views.indexOf(localStorage.getItem(key))) }
-      catch { return 0 }
-    })
-    return h('nav', {className:'views', 'aria-label':'工作台分类', 'data-view':view},
-      views.map((name,index) => h('button', {
-        key:name, 'aria-pressed':index===view,
-        onClick:() => {
-          select(index)
-          try { localStorage.setItem(key,name) } catch {}
-        }
-      }, name)))
-  }
-
-  function Tasks() {
+  function Tasks({paper}) {
     const todos = store(s=>s.todos)
     const [filter, setFilter] = useState(0)
     const [query, search] = useState('')
@@ -45,14 +28,15 @@
       e.preventDefault()
       const text = item.text.trim()
       if (!text) return input.current.focus()
-      const due = item.due || undefined
+      const time = item.time || undefined
+      const due = item.due || (time ? today() : undefined)
       if (editing) {
         store.setState(s=>({todos:s.todos.map(t=>t.id===item.id ?
-          {...t,text,due,priority:item.priority} : t)}))
+          {...t,text,due,time,priority:item.priority} : t)}))
         setEditing(null)
       } else {
-        store.getState().addTodo(text,item.priority,due)
-        edit({...draft,text:'',due:''})
+        store.getState().addTodo(text,item.priority,due,time)
+        edit({...draft,text:'',due:'',time:''})
       }
       search('')
       setFilter(0)
@@ -69,9 +53,10 @@
     }
     const visible = todos.filter(t=>(!filter || (filter===2 ? t.done : !t.done)) &&
       t.text.toLowerCase().includes(query.trim().toLowerCase()))
+    if(paper) visible.sort((a,b)=>((a.due||'9999')+(a.time||'24:00')).localeCompare((b.due||'9999')+(b.time||'24:00')))
     const priorities = {high:'高',medium:'中',low:'低'}
     const button = (label,onClick,cls='text-btn') => h('button',{type:'button',className:cls,onClick},label)
-    return h(Widget,{title:'待办任务',icon:h(Icon,{size:17}),
+    return h(Widget,{title:paper?'日程安排':'待办任务',icon:h(Icon,{size:17}),
       actions:h('div',{className:'segmented'},['全部','待办','完成'].map((name,i)=>
         h('button',{key:name,className:filter===i?'active':'',onClick:()=>setFilter(i)},name)))},
       h('form',{className:'task-editor',onSubmit:save,onKeyDown:e=>{
@@ -82,6 +67,7 @@
         h('select',{...field('priority'),className:'input','aria-label':'优先级'},
           Object.entries(priorities).map(([value,label])=>h('option',{key:value,value},label+'优先级'))),
         h('input',{...field('due'),type:'date',className:'input',title:'截止日期（可选）','aria-label':'截止日期'}),
+        h('input',{...field('time'),type:'time',className:'input',title:'安排时间（未选日期时默认今天）','aria-label':'安排时间'}),
         editing && button('取消',()=>setEditing(null)),
         h('button',{className:'primary-btn',type:'submit'},editing?'保存':'添加')),
       removed && h('div',{className:'task-undo',role:'status'},'任务已删除',button('撤销',undo)),
@@ -94,7 +80,7 @@
             onClick:()=>store.getState().toggleTodo(t.id)},t.done?'✓':''),
           h('div',{className:'task-detail'},h('div',{className:'todo-text'},t.text),
             t.due && h('time',{dateTime:t.due,className:'todo-due'+(late?' late':'')},
-              late?'已逾期 · '+t.due:t.due===day?'今天截止':t.due)),
+              (late?'已逾期 · '+t.due:t.due===day?'今天':t.due)+(t.time?' '+t.time:''))),
           h('span',{className:'priority priority-'+t.priority},priorities[t.priority]),
           button('编辑',()=>{setEditing({...t});input.current.focus()}),
           button('删除',()=>{
@@ -105,5 +91,5 @@
       })),
       !visible.length && h('div',{className:'empty'},query?'没有匹配的任务':'这里还没有任务'))
   }
-  return {Navigation,Tasks}
+  return {Tasks}
 }
