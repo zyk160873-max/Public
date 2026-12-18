@@ -1,0 +1,41 @@
+/* v0.8 数据中心：财务分析 + 个人数据报告 */
+.page-4 {grid-template-areas:"finance" "financeInsight"}
+.page-9 {grid-template-areas:"insightReport"}
+.insight-panel {display:flex;flex-direction:column;gap:14px}
+.insight-tabs {display:inline-flex;gap:2px;padding:2px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;align-self:flex-start}
+.insight-tabs button {border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer}
+.insight-tabs button.active {background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #00000014}
+.insight-body {display:flex;flex-direction:column;gap:12px}
+.insight-legend {display:flex;gap:16px;font-size:11px;color:var(--muted)}
+.insight-legend span {display:inline-flex;align-items:center;gap:6px}
+.dot {width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.dot.income {background:#10b981}
+.dot.expense {background:#ef4444}
+.insight-chart {display:flex;align-items:flex-end;justify-content:space-around;height:130px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
+.chart-col {display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.chart-bars {display:flex;align-items:flex-end;gap:3px;height:100px}
+.chart-bar {width:13px;border-radius:3px 3px 0 0;display:block;min-height:2px;transition:height .3s ease}
+.chart-bar.income {background:#10b981}
+.chart-bar.expense {background:#ef4444}
+.chart-col small {font-size:11px;color:var(--muted)}
+.insight-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.insight-metrics>div {display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.insight-metrics small {font-size:11px;color:var(--muted)}
+.insight-metrics strong {font-size:17px;font-variant-numeric:tabular-nums}
+.insight-share {display:flex;align-items:center;gap:8px;font-size:12px}
+.insight-label {width:52px;flex:none}
+.insight-track {flex:1;height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.insight-fill {display:block;height:100%;border-radius:99px}
+.insight-value {width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.insight-pct {width:32px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.report-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.report-grid>div {display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.report-grid small {font-size:11px;color:var(--muted)}
+.report-grid strong {font-size:18px;font-variant-numeric:tabular-nums}
+.insight-hint {margin:0;font-size:11px;color:var(--muted)}
+@media(max-width:720px){
+  .report-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-bar {width:9px}
+  .insight-label {width:44px}
+  .insight-value {width:54px}
+}
