@@ -1,5 +1,5 @@
-// Only workbench data is portable. Never include connection settings or the token.
-const fields=['todos','sessions','habits','links','notes','transactions','jobs','resume','studyPlans','studyLogs','studyGoal']
+﻿// Only workbench data is portable. Never include connection settings or the token.
+const fields=['todos','sessions','habits','links','notes','transactions','jobs','resume','studyPlans','studyLogs','studyGoal','resumeVersions']
 const rollback='pw:before-restore'
 const pick=s=>Object.fromEntries(fields.map(k=>[k,s[k]]))
 export const snapshot=state=>({format:'workbench/1',created:new Date().toISOString(),state:pick(state)})
@@ -34,6 +34,16 @@ export function readBackup(raw){
       if(!text(t.id)||!t.id||ids.has(t.id))throw Error()
       ids.add(t.id)
     }
+  }
+  if(state.resumeVersions===undefined)state.resumeVersions=[]
+  if(!Array.isArray(state.resumeVersions))throw Error()
+  const seenVersions=new Set()
+  for(const v of state.resumeVersions){
+    if(!text(v.id)||!v.id||seenVersions.has(v.id)||!text(v.label)||!n(v.savedAt))throw Error()
+    seenVersions.add(v.id)
+    const r=v.data
+    if(![r.name,r.summary].every(text)||![r.years,r.minSalary,r.updatedAt].every(n)||
+      ![r.skills,r.targetCities,r.targetPositions].every(strings))throw Error()
   }
   const r=state.resume
   if(![r.name,r.summary].every(text)||![r.years,r.minSalary,r.updatedAt,state.studyGoal.weeklyHours].every(n)||
@@ -90,7 +100,7 @@ export function createBackup(React,store,today) {
       }}),
       s&&h('div',{className:'restore-preview'},
         h('strong',null,'备份时间　'+new Date(preview.created).toLocaleString('zh-CN')),
-        h('p',null,[['任务','todos'],['笔记','notes'],['打卡习惯','habits'],['专注','sessions'],['收支','transactions'],['岗位','jobs'],['快捷入口','links'],['学习计划','studyPlans'],['学习记录','studyLogs']].map(([k,f])=>k+' '+s[f].length).join('　')+'　简历 1　每周目标 '+s.studyGoal.weeklyHours+' 小时'),
+        h('p',null,[['任务','todos'],['笔记','notes'],['打卡习惯','habits'],['专注','sessions'],['收支','transactions'],['岗位','jobs'],['快捷入口','links'],['学习计划','studyPlans'],['学习记录','studyLogs'],['简历版本','resumeVersions']].map(([k,f])=>k+' '+s[f].length).join('　')+'　简历 1　每周目标 '+s.studyGoal.weeklyHours+' 小时'),
         h('p',null,'将覆盖当前记录，并自动保留恢复前的最近一份副本。'+(configured?'当前已开启云同步，恢复后可能更新云端数据。':'')),
         btn('确认恢复',restore,'primary-btn'),btn('取消',()=>show(null),'text-btn')),
       h('div',{role:'status'},message))
