@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./assets/planner.css">
   <link rel="stylesheet" href="./assets/growth.css">
   <link rel="stylesheet" href="./assets/insight.css">
+  <link rel="stylesheet" href="./assets/suite.css">
   </head>
   <body>
     <div id="root"></div>
@@ -27,7 +28,7 @@
       var isNative = location.protocol.indexOf('capacitor') === 0;
       if (!isNative && 'serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {})
+          navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function () {})
         })
       }
     </script>

@@ -74,12 +74,25 @@ export function createPlanner(React,store,today) {
   function Timer({timerRef,day}) {
     const sessions=store(s=>s.sessions)
     const tasks=store(s=>s.todos)
-    const [rest,setRest]=useState(false)
-    const [task,setTask]=useState(null)
-    const [remaining,setRemaining]=useState(1500)
-    const [end,setEnd]=useState(0)
+    const [initial]=useState(()=>{
+      try{
+        const t=JSON.parse(sessionStorage.getItem('pw:timer'))
+        if(typeof t?.rest==='boolean' && Number.isFinite(t.end)&&t.end>=0&&t.end<=Date.now()+1500000&&
+          Number.isInteger(t.remaining)&&t.remaining>0&&t.remaining<=(t.rest?300:1500))return t
+      }catch{}
+      return {rest:false,remaining:1500,end:0}
+    })
+    const [rest,setRest]=useState(initial.rest)
+    const [task,setTask]=useState(()=>tasks.find(t=>t.id===initial.taskId)||null)
+    const [remaining,setRemaining]=useState(initial.remaining)
+    const [end,setEnd]=useState(initial.end)
     const completed=useRef(null)
     const duration=rest?300:1500
+    useEffect(()=>{
+      try{
+        sessionStorage.setItem('pw:timer',JSON.stringify({rest,taskId:task?.id,end,remaining:end?duration:remaining}))
+      }catch{}
+    },[rest,task,end,duration,end?0:remaining])
     function reset(nextRest){
       setEnd(0);setRemaining(nextRest?300:1500);setRest(nextRest)
     }
@@ -101,9 +114,14 @@ export function createPlanner(React,store,today) {
         if(seconds){setRemaining(seconds);return}
         if(completed.current===end)return
         completed.current=end
-        if(!rest)store.getState().addSession(25,task?.id)
+        if(!rest){
+          const id='timer-'+end
+          const sessions=store.getState().sessions
+          if(!sessions.some(s=>s.id===id))store.setState({sessions:[{id,minutes:25,at:end,taskId:task?.id},...sessions]})
+        }
         reset(!rest)
       }
+      tick()
       const id=setInterval(tick,250)
       return ()=>clearInterval(id)
     },[end,rest,task])

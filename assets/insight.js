@@ -1,4 +1,4 @@
-// v0.8 数据中心：财务分析 + 个人数据报告。
+﻿// v0.8 数据中心：财务分析 + 个人数据报告。
 // 与其它模块一致，用 React.createElement 工厂注入，避免改动压缩主包。
 export function createInsight(React, store, today, lastDays) {
   const {createElement: h, useState, useMemo} = React
@@ -6,7 +6,7 @@ export function createInsight(React, store, today, lastDays) {
   const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
   const PALETTE = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#0ea5e9', '#a855f7', '#64748b']
 
-  function Finance() {
+  function Finance({day}) {
     const transactions = store(s => s.transactions)
     const [tab, setTab] = useState('trend')
     const monthly = useMemo(() => {
@@ -24,7 +24,7 @@ export function createInsight(React, store, today, lastDays) {
         const expense = rows.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
         return {key, label: key.slice(5) + '月', income, expense, net: income - expense}
       })
-    }, [transactions])
+    }, [transactions,day])
     const share = useMemo(() => {
       const key = monthKey(new Date())
       const rows = transactions.filter(t => t.date.startsWith(key) && t.type === 'expense')
@@ -32,7 +32,7 @@ export function createInsight(React, store, today, lastDays) {
       const map = new Map()
       rows.forEach(t => map.set(t.category, (map.get(t.category) || 0) + t.amount))
       return {total, list: [...map.entries()].sort((a, b) => b[1] - a[1])}
-    }, [transactions])
+    }, [transactions,day])
     const max = Math.max(1, ...monthly.flatMap(m => [m.income, m.expense]))
     const avg = monthly.reduce((s, m) => s + m.expense, 0) / 6
 
@@ -63,7 +63,7 @@ export function createInsight(React, store, today, lastDays) {
               h('span', {className: 'insight-pct'}, `${((value / share.total) * 100).toFixed(0)}%`)))))
   }
 
-  function Report() {
+  function Report({day}) {
     const transactions = store(s => s.transactions)
     const todos = store(s => s.todos)
     const habits = store(s => s.habits)
@@ -89,7 +89,7 @@ export function createInsight(React, store, today, lastDays) {
         plans: studyPlans.length, study: studyLogs.reduce((s, l) => s + l.minutes, 0),
         income, expense, balance: income - expense,
       }
-    }, [todos, habits, sessions, notes, jobs, studyPlans, studyLogs, transactions])
+    }, [todos, habits, sessions, notes, jobs, studyPlans, studyLogs, transactions,day])
 
     function exportReport() {
       const now = new Date().toLocaleString('zh-CN')
@@ -126,7 +126,7 @@ export function createInsight(React, store, today, lastDays) {
     return h('div', {className: 'insight-panel'},
       h('div', {className: 'report-grid'}, cards.map(([label, value, cls]) =>
         h('div', {key: label}, h('small', null, label), h('strong', {className: cls}, value)))),
-      h('p', {className: 'insight-hint'}, '数据保存在本机浏览器；导出的报告为 Markdown 文件。'),
+      h('p', {className: 'insight-hint'}, '导出的 Markdown 报告包含收支金额和累计数据，请妥善保管。'),
       h('button', {className: 'primary-btn', onClick: exportReport}, '导出数据报告'))
   }
 

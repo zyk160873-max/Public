@@ -1,0 +1,88 @@
+.page-4{grid-template-areas:"budget" "finance" "financeInsight"}
+.page-10{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"schedule breakdown" "coach coach"}
+.page-11{grid-template-areas:"options"}
+.pulse[data-accent=blue]{--accent:#91c4ff;--accent-soft:#213348}
+.pulse[data-accent=mint]{--accent:#63e2bf;--accent-soft:#153a33}
+.pulse[data-accent=violet]{--accent:#c5acff;--accent-soft:#392955}
+.paper[data-accent=blue]{--accent:#285899;--accent-soft:#dce7f7}
+.paper[data-accent=mint]{--accent:#276752;--accent-soft:#d9ede1}
+.paper[data-accent=violet]{--accent:#734e91;--accent-soft:#efe2f6}
+.paper:not([data-accent=default]) .primary-btn{background:var(--accent)}
+.app-shell{accent-color:var(--accent)}
+.mast nav{gap:clamp(12px,1.5vw,24px)}
+.mast nav button{font-size:14px}
+.mast nav button[aria-pressed=true]{box-shadow:none;color:var(--accent);position:relative}
+.mast nav button[aria-pressed=true]:after{content:'';position:absolute;left:10%;right:10%;bottom:-3px;height:3px;border-radius:2px;background:var(--accent)}
+.mast nav button:nth-child(6){color:var(--accent)}
+.mast nav button:nth-child(6):before{content:'✧';margin-right:3px}
+.dense .desk{gap:12px}
+.dense .headline{margin:14px 0}
+.dense .widget-header{padding:13px 16px 6px}
+.dense .widget-body,.dense .g-card{padding:14px}
+.dense .todo-item{min-height:37px}
+.desk.custom-home,.paper .desk.custom-home{grid-template-areas:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+.custom-home .links{grid-column:1/-1}
+.storage-error{padding:14px;color:var(--danger);border:1px solid;border-radius:10px;margin-bottom:14px}
+.insight-panel{padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.chart-bar{min-height:0}
+.insight-panel .primary-btn{align-self:flex-start}
+.insight-chart{height:142px}
+.insight-value,.insight-pct,.report-grid strong,.insight-metrics strong{overflow-wrap:anywhere}
+.insight-hint{font-size:13px}
+.suite-hint{color:var(--muted);font-size:13px;line-height:1.7;margin:7px 0}
+.budget-line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;color:var(--muted)}
+.budget-line>div{background:var(--surface-2);padding:15px;border:1px solid var(--border);border-radius:10px}
+.budget-line strong{display:block;margin-top:5px;color:var(--text);font-size:24px;letter-spacing:-.4px}
+.budget-line>div:last-child strong{color:var(--accent)}
+.budget-line .over-limit strong{color:var(--danger)!important}
+.budget-meter{height:8px;background:var(--border);border-radius:6px;overflow:hidden;margin-top:16px}
+.budget-meter i{height:100%;display:block;border-radius:6px}
+.budget .g-head:last-child,.budget .g-actions{margin-top:15px;margin-bottom:0}
+.schedule-row,.setting-line{display:flex;align-items:center;gap:10px;padding:15px 0;border-top:1px solid var(--border)}
+.schedule-row time{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.schedule-row span{flex:1}
+.schedule-row small{color:var(--muted)}
+.schedule-row input,.setting-line input{width:17px;height:17px;flex:none;cursor:pointer}
+.setting-line{justify-content:space-between;flex-wrap:wrap}
+.setting-line label{display:flex;align-items:center;gap:8px}
+.setting-line button{min-width:34px;margin-left:6px;font-size:16px}
+.setting-line p{margin:3px 0 0}
+.setting-line>div:first-child{flex:1;min-width:120px}
+.setting-line select{max-width:100%}
+.g-card button:disabled{opacity:.5;cursor:not-allowed}
+.breakdown .note-textarea{display:block;width:100%;margin-top:12px;font-size:14px;min-height:145px}
+.breakdown .g-actions,.schedule .g-head:not(:first-child){margin:12px 0}
+.breakdown .input[type=number]{width:88px}
+.breakdown .g-card>.input,.coach .input{width:100%}
+.page-10 details{border-block:1px solid var(--border);padding:12px 0;margin-top:12px}
+.page-10 summary{cursor:pointer;color:var(--accent)}
+.daily-text{white-space:pre-wrap;line-height:1.85;max-height:276px;overflow:auto}
+.page-10 [role=status]{color:var(--accent);font-size:13px}
+@media(max-width:1100px){
+ .mast{flex-wrap:wrap;padding:16px 0}
+ .mast nav{order:3;width:100%;justify-content:space-between;gap:4px}
+}
+@media(max-width:760px){
+ .page-10{grid-template-columns:minmax(0,1fr);grid-template-areas:"schedule" "breakdown" "coach"}
+ .desk.custom-home,.paper .desk.custom-home{grid-template-columns:minmax(0,1fr)}
+ .budget-line strong{font-size:18px}
+ .insight-panel{padding:14px}
+ .custom-home .trend{min-height:305px}
+ .page-10 .input{font-size:14px}
+}
+@media(max-width:620px){
+ .mast nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 2px}
+ .mast nav button,.paper .mast nav button{font-size:14px;min-height:34px;border-radius:6px}
+ .mast nav button[aria-pressed=true]{background:var(--accent-soft)}
+ .mast nav button[aria-pressed=true]:after,.mast nav button:nth-child(6):before{display:none}
+ .budget-line{grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px;gap:8px}
+ .budget-line>div{padding:10px}
+ .budget-line>div:last-child{grid-column:1/-1}
+ .budget .input[type=month]{max-width:100%}
+ .schedule-row{gap:6px;flex-wrap:wrap}
+ .schedule-row time{font-size:12px}
+ .schedule-row span{min-width:85px}
+ .breakdown .g-actions .input,.schedule .g-actions .input{flex:1 1 115px;max-width:100%;min-width:0}
+ .setting-line p{font-size:12px}
+ .options .period{padding:8px}
+}

@@ -1,5 +1,5 @@
 ﻿// Only workbench data is portable. Never include connection settings or the token.
-const fields=['todos','sessions','habits','links','notes','transactions','jobs','resume','studyPlans','studyLogs','studyGoal','resumeVersions']
+const fields=['todos','sessions','habits','links','notes','transactions','jobs','resume','studyPlans','studyLogs','studyGoal','resumeVersions','budgets']
 const rollback='pw:before-restore'
 const pick=s=>Object.fromEntries(fields.map(k=>[k,s[k]]))
 export const snapshot=state=>({format:'workbench/1',created:new Date().toISOString(),state:pick(state)})
@@ -25,6 +25,9 @@ export function readBackup(raw){
   const doc=JSON.parse(raw)
   if(doc?.format!=='workbench/1'||!text(doc.created)||!Number.isFinite(Date.parse(doc.created)))throw Error()
   const state=pick(doc.state)
+  if(state.budgets===undefined)state.budgets={}
+  if(!state.budgets||typeof state.budgets!=='object'||Array.isArray(state.budgets)||
+    Object.entries(state.budgets).some(([k,v])=>!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||!Number.isSafeInteger(v)||v<0))throw Error()
   for(const [k,valid] of Object.entries(schemas)){
     const ids=new Set()
     if(!Array.isArray(state[k]))throw Error()
@@ -92,7 +95,7 @@ export function createBackup(React,store,today) {
     const s=preview?.state
     return h('section',{className:'widget backup-card'},
       h('h2',null,'本地备份与恢复'),
-      h('p',null,'包含任务、笔记、专注、打卡、快捷入口、账本、求职、简历和学习数据。不含同步令牌。JSON 文件未经加密，请妥善保管。'),
+      h('p',null,'包含任务、笔记、专注、打卡、快捷入口、账本、预算、求职、简历和学习数据。不含同步令牌。JSON 文件未经加密，请妥善保管。'),
       h('div',{className:'backup-actions'},btn('导出备份',download,'primary-btn'),btn('选择备份文件',()=>file.current.click()),
         canUndo&&btn('恢复上一次副本',()=>inspect(null))),
       h('input',{type:'file',accept:'.json,application/json',ref:file,hidden:true,onChange:e=>{
@@ -100,6 +103,7 @@ export function createBackup(React,store,today) {
       }}),
       s&&h('div',{className:'restore-preview'},
         h('strong',null,'备份时间　'+new Date(preview.created).toLocaleString('zh-CN')),
+        h('p',null,'月度预算　'+Object.keys(s.budgets).length+' 个月'),
         h('p',null,[['任务','todos'],['笔记','notes'],['打卡习惯','habits'],['专注','sessions'],['收支','transactions'],['岗位','jobs'],['快捷入口','links'],['学习计划','studyPlans'],['学习记录','studyLogs'],['简历版本','resumeVersions']].map(([k,f])=>k+' '+s[f].length).join('　')+'　简历 1　每周目标 '+s.studyGoal.weeklyHours+' 小时'),
         h('p',null,'将覆盖当前记录，并自动保留恢复前的最近一份副本。'+(configured?'当前已开启云同步，恢复后可能更新云端数据。':'')),
         btn('确认恢复',restore,'primary-btn'),btn('取消',()=>show(null),'text-btn')),

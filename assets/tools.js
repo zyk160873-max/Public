@@ -1,6 +1,6 @@
 ﻿export function createTools(React, store, Widget, Icon, today) {
   const {createElement: h, useState, useEffect, useRef} = React
-  function Tasks({paper,focus}) {
+  function Tasks({paper,focus,editorRef}) {
     const todos = store(s=>s.todos)
     const sessions=store(s=>s.sessions)
     const minutes=new Map()
@@ -12,6 +12,15 @@
     const [removed, remember] = useState(null)
     const [day, setDay] = useState(today)
     const input = useRef(null)
+    React.useImperativeHandle(editorRef,()=>({
+      begin(){
+        if(editing&&!confirm('放弃当前未保存的任务修改，切换到新建任务？'))return false
+        setEditing(null)
+        search('')
+        setFilter(0)
+        return true
+      }
+    }))
     useEffect(()=>{
       const tick = setInterval(()=>setDay(today()),30000)
       return ()=>clearInterval(tick)
