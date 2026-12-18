@@ -1,11 +1,12 @@
-// Both views render the same mounted widgets, backed by the original workbench store.
+import {createPlanner} from './planner.js'
+import {createBackup} from './backup.js'
 export function createDesk(React, store, today, lastDays, widgets) {
   const {createElement:h, useState, useEffect, useLayoutEffect} = React
-  const pages = ['今日','待办','笔记','学习','财务','求职','同步']
+  const pages = ['今日','待办','笔记','学习','财务','求职','同步','日历']
   const views = [
     ['trend','timer','tasks','habits','links'],
     ['tasks','habits'], ['notes','links'], ['study','timer','trend'],
-    ['finance'], ['resume','jobs'], ['sync']
+    ['finance'], ['resume','jobs'], ['sync','backup'], ['calendar']
   ]
   function Trend({day}) {
     const sessions = store(s=>s.sessions)
@@ -86,20 +87,27 @@ export function createDesk(React, store, today, lastDays, widgets) {
     return h(React.Fragment,null,
       h('header',{className:'mast'},
         h('div',{className:'brand'},brand,paper?'山野手账':'PULSE'),
-        h('nav',{'aria-label':'工作台分类'},pages.map((label,i)=>h('button',{key:i,'aria-pressed':page===i,onClick:()=>select(i)},label))),
+        h('nav',{'aria-label':'工作台分类'},[0,7,1,2,3,4,5,6].map(i=>h('button',{key:i,'aria-pressed':page===i,onClick:()=>select(i)},pages[i]))),
         h('button',{className:'switch-mode',onClick:()=>setPaper(!paper)},paper?'◐　极夜看板':'☀　山野手账')),
       h('div',{className:'headline'},
         paper&&page===0?h('div',{className:'day-label'},h('h1',null,day.slice(5).replace('-',' / ')),
           h('div',null,date.toLocaleDateString('zh-CN',{weekday:'long'}),h('small',null,date.getFullYear()+' 年 · '+(date.getMonth()+1)+' 月'))):
-          h('div',null,h('h1',null,['效率概览','待办与习惯','笔记与收藏','学习中心','财务记账','求职进展','云同步'][page]),
+          h('div',null,h('h1',null,['效率概览','待办与习惯','笔记与收藏','学习中心','财务记账','求职进展','同步与备份','日历安排'][page]),
             h('p',null,date.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),'　/　',pending?'还有 '+pending+' 项待办':'待办已清空')),
-        h('button',{className:'primary-btn',onClick:newTask},'＋　新建任务')))
+        h('button',{className:'primary-btn',onClick:page===7?()=>document.querySelector('.agenda input').focus():newTask},'＋　新建任务')))
   }
 
-  const entries=Object.entries({...widgets,trend:Trend,journal:Journal})
+  const entries=Object.entries({...widgets,trend:Trend,journal:Journal,...createPlanner(React,store,today),backup:createBackup(React,store,today)})
   return function Desk({configured}) {
     const [paper,setPaper]=useState(()=>{try{return localStorage.getItem('workbench.layout')==='paper'}catch{return false}})
     const [page,select]=useState(0)
+    const [revision,refresh]=useState(0)
+    const timerRef=React.useRef(null)
+    function focus(task){
+      if(!timerRef.current.start(task))return
+      select(0)
+      requestAnimationFrame(()=>document.querySelector('.slot.timer').scrollIntoView({block:'center'}))
+    }
     const [day,setDay]=useState(today)
     useLayoutEffect(()=>{
       document.documentElement.dataset.theme=paper?'light':'dark'
@@ -117,8 +125,8 @@ export function createDesk(React, store, today, lastDays, widgets) {
         h(Header,{paper,setPaper,page,select,day}),
         h('main',{className:'desk page-'+page},
           entries.map(([id,Widget])=>h('div',{key:id,className:'slot '+id,hidden:!shown.includes(id),style:{gridArea:id}},
-            h(Widget,{paper,day})))),
+            h(Widget,{key:id==='backup'?0:revision,paper,day,focus,timerRef,configured,onRestore:()=>refresh(r=>r+1)})))),
         page===0&&h(Summary,{day}),
-        h('footer',{className:'footer'},'个人工作台 v0.5 · 数据保存在本机'+(configured?' · 已开启云同步':''))))
+        h('footer',{className:'footer'},'个人工作台 v0.6 · 数据保存在本机'+(configured?' · 已开启云同步':''))))
   }
 }

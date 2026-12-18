@@ -1,7 +1,10 @@
 ﻿export function createTools(React, store, Widget, Icon, today) {
   const {createElement: h, useState, useEffect, useRef} = React
-  function Tasks({paper}) {
+  function Tasks({paper,focus}) {
     const todos = store(s=>s.todos)
+    const sessions=store(s=>s.sessions)
+    const minutes=new Map()
+    for(const s of sessions) if(s.taskId) minutes.set(s.taskId,(minutes.get(s.taskId)||0)+s.minutes)
     const [filter, setFilter] = useState(0)
     const [query, search] = useState('')
     const [draft, edit] = useState({text:'',priority:'medium',due:''})
@@ -80,8 +83,10 @@
             onClick:()=>store.getState().toggleTodo(t.id)},t.done?'✓':''),
           h('div',{className:'task-detail'},h('div',{className:'todo-text'},t.text),
             t.due && h('time',{dateTime:t.due,className:'todo-due'+(late?' late':'')},
-              (late?'已逾期 · '+t.due:t.due===day?'今天':t.due)+(t.time?' '+t.time:''))),
+              (late?'已逾期 · '+t.due:t.due===day?'今天':t.due)+(t.time?' '+t.time:'')),
+            minutes.has(t.id)&&h('small',{className:'task-minutes'},'已专注 '+minutes.get(t.id)+' 分钟')),
           h('span',{className:'priority priority-'+t.priority},priorities[t.priority]),
+          !t.done&&button('▷ 专注',()=>focus(t),'text-btn start-task'),
           button('编辑',()=>{setEditing({...t});input.current.focus()}),
           button('删除',()=>{
             remember({task:t,index:todos.indexOf(t)})

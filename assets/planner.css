@@ -1,0 +1,59 @@
+.page-7{grid-template-areas:"calendar"}
+.page-6{grid-template-areas:"sync" "backup"}
+.planner{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:20px}
+.planner .widget,.backup-card{padding:24px}
+.planner h2,.backup-card h2{font-size:19px;margin:0}
+.planner p,.backup-card p,.agenda small,.task-minutes{color:var(--muted);font-size:13px;line-height:1.75}
+.task-minutes{display:block;font-size:12px;color:var(--accent)}
+.cal-head,.month-step,.backup-actions,.bound-task{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.month-step{margin-left:auto;gap:3px}
+.month-step button,.date-cell{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:9px}
+.month-step button{height:34px;min-width:34px;font-size:18px}
+.month-step button:nth-child(2){font-size:13px;padding:0 12px}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:24px 0 12px}
+.dates>span{text-align:center;color:var(--muted);font-size:12px;padding-bottom:8px}
+.date-cell{position:relative;height:72px;display:flex;align-items:flex-start;justify-content:space-between;padding:9px;font-size:16px;font-variant-numeric:tabular-nums}
+.date-cell small{align-self:flex-end;color:var(--accent);font-size:12px}
+.adjacent{color:var(--muted);background:transparent}
+.date-cell[aria-current],.date-cell:hover,.month-step button:hover{border-color:var(--accent)}
+.date-cell[aria-current] span{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.date-cell[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.date-cell[aria-pressed=true] small{color:inherit}
+.agenda form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.agenda input:first-child{grid-column:1/-1}
+.agenda input{width:100%;min-width:0}
+.agenda button.primary-btn{height:100%}
+.agenda .task-detail{overflow-wrap:anywhere}
+.agenda .todo-item{padding:12px 0}
+.agenda .text-btn{flex:none}
+.restore-preview{padding:16px;background:var(--surface-2);border-radius:12px;margin:16px 0}
+.backup-card [role=status]:not(:empty){padding-top:16px}
+.bound-task{max-width:100%;flex-wrap:nowrap;gap:6px;font-size:13px;background:var(--accent-soft);border-radius:8px;color:var(--accent);padding:0 6px}
+.bound-task span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bound-task button{font-size:16px}
+.paper .timer .pomodoro{gap:5px}
+.paper .bound-task{max-width:85%}
+.paper .timer .timer-inner strong{line-height:1.05}
+@media(max-width:920px){
+  .planner{grid-template-columns:minmax(0,1fr);gap:14px}
+  .date-cell{height:55px}
+}
+@media(max-width:560px){
+  .planner .widget,.backup-card{padding:14px}
+  .cal-head{gap:6px}
+  .cal-head h2{font-size:15px}
+  .cal-head .segmented button{padding:6px}
+  .month-step button{min-width:25px;padding:0 3px}
+  .month-step button:nth-child(2){padding:0 5px}
+  .dates{gap:4px;margin-top:14px}
+  .date-cell{height:49px;font-size:14px;align-items:center;flex-direction:column;padding:5px 0;border-radius:7px}
+  .date-cell small{align-self:center;font-size:11px}
+  .date-cell[aria-current] span{text-underline-offset:2px}
+  .agenda form{margin-bottom:8px}
+  .paper .timer .widget{height:262px}
+  .paper .timer .pomodoro-foot{font-size:11px}
+  .paper .timer .timer-inner strong{font-size:36px}
+  .todo-item .text-btn{font-size:12px}
+  .mast nav button,.paper .mast nav button{font-size:13px}
+  .task-detail .todo-text{font-size:13px}
+}
