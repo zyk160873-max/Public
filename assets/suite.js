@@ -12,20 +12,21 @@ export function propose(tasks,date,start,count) {
   const pool=tasks.filter(t=>!t.done&&!t.time&&(!t.due||t.due===date))
     .sort((a,b)=>Number(!!b.due)-Number(!!a.due)||priority[a.priority]-priority[b.priority]||a.createdAt-b.createdAt)
   for(const t of pool){
-    for(const [from,to] of reserved)if(cursor<to&&cursor+30>from)cursor=to
-    if(cursor+30>1440||result.length>=count)break
+    const span=t.jobId?60:30 // 面试类任务预留 60 分钟，与 reserved 的占位规则一致
+    for(const [from,to] of reserved)if(cursor<to&&cursor+span>from)cursor=to
+    if(cursor+span>1440||result.length>=count)break
     result.push({...t,time:hhmm(cursor)})
-    cursor+=30
+    cursor+=span
   }
   return result
 }
 export const homeLabels={tasks:'待办任务',timer:'番茄钟',trend:'专注趋势',habits:'习惯打卡',journal:'随手记',links:'快捷入口'}
 export const defaults={accent:'default',hideMoney:false,compact:false,home:[],start:0}
-export function loadPrefs(){
+export function loadPrefs(maxPage=12){
   try{
     const p=JSON.parse(localStorage.getItem('pw:layout-v1'))
     if(p&&Array.isArray(p.home)&&(!p.home.length||p.home.includes('tasks')&&p.home.includes('timer'))&&
-      p.home.every(k=>Object.hasOwn(homeLabels,k))&&Number.isInteger(p.start)&&p.start>=0&&p.start<=11)return {...defaults,...p}
+      p.home.every(k=>Object.hasOwn(homeLabels,k))&&Number.isInteger(p.start)&&p.start>=0&&p.start<maxPage)return {...defaults,...p}
   }catch{}
   return defaults
 }
@@ -148,7 +149,7 @@ export function createSuite(React,store,today,pages){
       field('目标',goal,write,'text',{placeholder:'例如：准备下周的前端面试',maxLength:300,disabled:busy}),
       h('div',{className:'g-actions'},btn('规则拆解',plan,'period',{disabled:!goal.trim()||busy})),
       h('details',null,h('summary',null,'可选 · 本机 AI 模型'),
-        hint('需要本机运行兼容 Chat Completions 的服务。点击生成只把上面的目标和拆解指令发往本机 127.0.0.1，不附加工作台其他记录。'),
+        hint('需要本机运行兼容 Chat Completions 的服务。仅在本机/原生 App 的 http 环境可用；在 https 网页上浏览器会拦截对本机 127.0.0.1 的请求，此时请用「规则拆解」。点击生成只把上面的目标和拆解指令发往本机，不附加工作台其他记录。'),
         h('div',{className:'g-actions'},field('本机端口',port,setPort,'number',{min:1,max:65535}),field('模型名',model,choose,'text',{placeholder:'已安装的模型名'}),
           busy?btn('停止',()=>request.current.abort()):btn('用本机 AI 生成',generate))),
       h('textarea',{className:'note-textarea','aria-label':'拆解草稿',value:draft,onChange:e=>edit(e.target.value),placeholder:'也可以直接粘贴任务清单，每行一项。',disabled:busy}),
@@ -157,27 +158,30 @@ export function createSuite(React,store,today,pages){
   }
 
   function Coach({day}){
-    const s=store(x=>x)
+    // 按字段分别订阅：避免恒等选择器 store(x=>x) 让任何 setState（含 30 秒计时刷新）都强制本组件重渲染
+    const jobs=store(x=>x.jobs),resume=store(x=>x.resume),sessions=store(x=>x.sessions)
+    const studyLogs=store(x=>x.studyLogs),todos=store(x=>x.todos),habits=store(x=>x.habits)
+    const notes=store(x=>x.notes),updateNote=store(x=>x.updateNote),createNote=store(x=>x.createNote)
     const [selected,choose]=useState(''),[message,say]=useState('')
-    const job=s.jobs.find(j=>j.id===selected)||s.jobs[0]
-    const missing=job?.tags.filter(tag=>!s.resume.skills.some(x=>x.toLowerCase()===tag.toLowerCase()))||[]
-    const minutes=s.sessions.filter(x=>today(new Date(x.at))===day).reduce((n,x)=>n+x.minutes,0)
-    const study=s.studyLogs.filter(x=>x.date===day).reduce((n,x)=>n+x.minutes,0)
-    const due=s.todos.filter(t=>t.due===day),left=due.filter(t=>!t.done)
+    const job=jobs.find(j=>j.id===selected)||jobs[0]
+    const missing=job?.tags.filter(tag=>!resume.skills.some(x=>x.toLowerCase()===tag.toLowerCase()))||[]
+    const minutes=sessions.filter(x=>today(new Date(x.at))===day).reduce((n,x)=>n+x.minutes,0)
+    const study=studyLogs.filter(x=>x.date===day).reduce((n,x)=>n+x.minutes,0)
+    const due=todos.filter(t=>t.due===day),left=due.filter(t=>!t.done)
     const title='每日小结 · '+day
     const content=['今日到期 '+due.length+' 项，已完成 '+(due.length-left.length)+' 项。',
-      '专注 '+minutes+' 分钟，学习 '+study+' 分钟，打卡 '+s.habits.filter(x=>x.dates.includes(day)).length+' 项。',
+      '专注 '+minutes+' 分钟，学习 '+study+' 分钟，打卡 '+habits.filter(x=>x.dates.includes(day)).length+' 项。',
       ...due.map(t=>(t.done?'✓ ':'○ ')+t.text)].join('\n')
     function save(){
-      if(s.notes.some(n=>n.title===title&&n.content===content))return say('相同的小结已经保存。')
-      s.updateNote(s.createNote(),{title,content,tags:['复盘']});say('已保存到笔记。')
+      if(notes.some(n=>n.title===title&&n.content===content))return say('相同的小结已经保存。')
+      updateNote(createNote(),{title,content,tags:['复盘']});say('已保存到笔记。')
     }
     return h('div',{className:'g-pair'},
       section('今日小结',btn('保存到笔记',save),h('div',{className:'daily-text'},content),h('span',{role:'status'},message)),
       section('简历自检',h('small',{className:'g-muted'},'按岗位标签比对'),
-        job?options('目标岗位',s.jobs.map(j=>[j.id,j.company+' · '+j.position]),job.id,choose):hint('请先在求职页添加岗位。'),
+        job?options('目标岗位',jobs.map(j=>[j.id,j.company+' · '+j.position]),job.id,choose):hint('请先在求职页添加岗位。'),
         job&&hint(!job.tags.length?'该岗位暂未填写技能标签。':missing.length?'简历技能中未列出 '+missing.join('、')+'。如确有相关经验，可补充对应的项目和成果。':'岗位标签已全部覆盖，建议逐项检查项目描述能否佐证。'),
-        hint(/\d/.test(s.resume.summary)?'自我介绍中包含数字，请核对数据来源，并说明个人贡献。':'可以在自我介绍中加入真实的项目规模、耗时或效果数据。')))
+        hint(/\d/.test(resume.summary)?'自我介绍中包含数字，请核对数据来源，并说明个人贡献。':'可以在自我介绍中加入真实的项目规模、耗时或效果数据。')))
   }
 
   function Options({prefs,savePrefs,paper,setPaper}){

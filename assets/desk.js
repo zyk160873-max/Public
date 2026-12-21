@@ -105,7 +105,7 @@ export function createDesk(React, store, today, lastDays, widgets) {
   const entries=Object.entries({...widgets,...createSuite(React,store,today,pages),...createGrowth(React,store,today,lastDays),trend:Trend,journal:Journal,...createPlanner(React,store,today),backup:createBackup(React,store,today),financeInsight:insight.finance,insightReport:insight.insight})
   return function Desk({configured}) {
     const [paper,setPaper]=useState(()=>{try{return localStorage.getItem('workbench.layout')==='paper'}catch{return false}})
-    const [prefs,savePrefs]=useState(loadPrefs)
+    const [prefs,savePrefs]=useState(()=>loadPrefs(pages.length))
     const [page,select]=useState(prefs.start)
     const [warning,warn]=useState('')
     useEffect(()=>{
