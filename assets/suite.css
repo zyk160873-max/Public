@@ -1,6 +1,6 @@
 .page-4{grid-template-areas:"budget" "finance" "financeInsight"}
-.page-10{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"schedule breakdown" "coach coach"}
-.page-11{grid-template-areas:"options"}
+.page-7{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"schedule breakdown" "coach coach"}
+.page-8{grid-template-areas:"options"}
 .pulse[data-accent=blue]{--accent:#91c4ff;--accent-soft:#213348}
 .pulse[data-accent=mint]{--accent:#63e2bf;--accent-soft:#153a33}
 .pulse[data-accent=violet]{--accent:#c5acff;--accent-soft:#392955}
@@ -13,8 +13,8 @@
 .mast nav button{font-size:14px}
 .mast nav button[aria-pressed=true]{box-shadow:none;color:var(--accent);position:relative}
 .mast nav button[aria-pressed=true]:after{content:'';position:absolute;left:10%;right:10%;bottom:-3px;height:3px;border-radius:2px;background:var(--accent)}
-.mast nav button:nth-child(6){color:var(--accent)}
-.mast nav button:nth-child(6):before{content:'✧';margin-right:3px}
+.mast nav button.assistant-nav{color:var(--accent)}
+.mast nav button.assistant-nav:before{content:'✧';margin-right:3px}
 .dense .desk{gap:12px}
 .dense .headline{margin:14px 0}
 .dense .widget-header{padding:13px 16px 6px}
@@ -54,27 +54,27 @@
 .breakdown .g-actions,.schedule .g-head:not(:first-child){margin:12px 0}
 .breakdown .input[type=number]{width:88px}
 .breakdown .g-card>.input,.coach .input{width:100%}
-.page-10 details{border-block:1px solid var(--border);padding:12px 0;margin-top:12px}
-.page-10 summary{cursor:pointer;color:var(--accent)}
+.page-7 details{border-block:1px solid var(--border);padding:12px 0;margin-top:12px}
+.page-7 summary{cursor:pointer;color:var(--accent)}
 .daily-text{white-space:pre-wrap;line-height:1.85;max-height:276px;overflow:auto}
-.page-10 [role=status]{color:var(--accent);font-size:13px}
+.page-7 [role=status]{color:var(--accent);font-size:13px}
 @media(max-width:1100px){
  .mast{flex-wrap:wrap;padding:16px 0}
  .mast nav{order:3;width:100%;justify-content:space-between;gap:4px}
 }
 @media(max-width:760px){
- .page-10{grid-template-columns:minmax(0,1fr);grid-template-areas:"schedule" "breakdown" "coach"}
+ .page-7{grid-template-columns:minmax(0,1fr);grid-template-areas:"schedule" "breakdown" "coach"}
  .desk.custom-home,.paper .desk.custom-home{grid-template-columns:minmax(0,1fr)}
  .budget-line strong{font-size:18px}
  .insight-panel{padding:14px}
  .custom-home .trend{min-height:305px}
- .page-10 .input{font-size:14px}
+ .page-7 .input{font-size:14px}
 }
 @media(max-width:620px){
  .mast nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 2px}
  .mast nav button,.paper .mast nav button{font-size:14px;min-height:34px;border-radius:6px}
  .mast nav button[aria-pressed=true]{background:var(--accent-soft)}
- .mast nav button[aria-pressed=true]:after,.mast nav button:nth-child(6):before{display:none}
+ .mast nav button[aria-pressed=true]:after,.mast nav button.assistant-nav:before{display:none}
  .budget-line{grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px;gap:8px}
  .budget-line>div{padding:10px}
  .budget-line>div:last-child{grid-column:1/-1}

@@ -1,6 +1,5 @@
 .page-3{grid-template-areas:"route route" "study study" "library library" "trend timer"}
 .page-5{grid-template-areas:"board" "jobs" "versions" "resume"}
-.page-8{grid-template-areas:"report"}
 .g-card{padding:22px;overflow-wrap:anywhere}
 .g-card h2,.g-card h3{font-size:18px;margin:0}
 .g-card h3{font-size:16px;margin-bottom:10px}

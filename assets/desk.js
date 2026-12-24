@@ -5,11 +5,12 @@ import {createInsight} from './insight.js'
 import {createSuite,loadPrefs} from './suite.js'
 export function createDesk(React, store, today, lastDays, widgets) {
   const {createElement:h, useState, useEffect, useLayoutEffect} = React
-  const pages = ['今日','待办','笔记','学习','财务','求职','同步','日历','复盘','报告','助手','设置']
+  const pages = ['今日','待办日历','笔记','学习','财务','求职','同步','助手','设置']
   const views = [
     ['trend','timer','tasks','habits','links'],
-    ['tasks','habits'], ['notes','links'], ['study','timer','trend','route','library'],
-    ['budget','finance','financeInsight'], ['resume','jobs','board','versions'], ['sync','backup'], ['calendar'], ['report'], ['insightReport'], ['schedule','breakdown','coach'], ['options']
+    ['calendar','tasks','habits'], ['notes','links'], ['study','timer','trend','route','library'],
+    ['budget','finance','financeInsight'], ['resume','jobs','board','versions'], ['sync','backup'],
+    ['schedule','breakdown','coach'], ['options']
   ]
   function Trend({day}) {
     const sessions = store(s=>s.sessions)
@@ -81,7 +82,7 @@ export function createDesk(React, store, today, lastDays, widgets) {
       h('path',{fill:paper?'#385347':'var(--accent)',d:paper?'M0 28 11 11l8 11 6-9 9 15Z':'M1 29 11 5h6L7 29zm10 0L21 5h6L17 29zm10 0 7-17 4 8-4 9z'}))
     function newTask(){
       if(!editorRef.current.begin())return
-      if(page!==1) select(0)
+      if(page!==0&&page!==1) select(0)
       requestAnimationFrame(()=>{
         const input=document.querySelector('.task-editor input')
         input.focus({preventScroll:true})
@@ -91,18 +92,19 @@ export function createDesk(React, store, today, lastDays, widgets) {
     return h(React.Fragment,null,
       h('header',{className:'mast'},
         h('div',{className:'brand'},brand,paper?'山野手账':'PULSE'),
-        h('nav',{'aria-label':'工作台分类'},[0,7,1,2,3,10,4,5,8,9,6,11].map(i=>h('button',{key:i,'aria-pressed':page===i,onClick:()=>select(i)},pages[i]))),
+        h('nav',{'aria-label':'工作台分类'},[0,1,2,3,4,5,7,6,8].map(i=>h('button',{key:i,className:i===7?'assistant-nav':undefined,'aria-pressed':page===i,onClick:()=>select(i)},pages[i]))),
         h('button',{className:'switch-mode',onClick:()=>setPaper(!paper)},paper?'◐　极夜看板':'☀　山野手账')),
       h('div',{className:'headline'},
         paper&&page===0?h('div',{className:'day-label'},h('h1',null,day.slice(5).replace('-',' / ')),
           h('div',null,date.toLocaleDateString('zh-CN',{weekday:'long'}),h('small',null,date.getFullYear()+' 年 · '+(date.getMonth()+1)+' 月'))):
-          h('div',null,h('h1',null,['效率概览','待办与习惯','笔记与收藏','学习中心','财务记账','求职进展','同步与备份','日历安排','效率复盘','数据报告','规划助手','工作台设置'][page]),
+          h('div',null,h('h1',null,['效率概览','待办日历','笔记与收藏','学习中心','财务记账','求职进展','同步与备份','规划助手','工作台设置'][page]),
             h('p',null,date.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),'　/　',pending?'还有 '+pending+' 项待办':'待办已清空')),
-        h('button',{className:'primary-btn',onClick:page===7?()=>document.querySelector('.agenda input').focus():newTask},'＋　新建任务')))
+        h('button',{className:'primary-btn',onClick:newTask},'＋　新建任务')))
   }
 
   const insight=createInsight(React,store,today,lastDays)
-  const entries=Object.entries({...widgets,...createSuite(React,store,today,pages),...createGrowth(React,store,today,lastDays),trend:Trend,journal:Journal,...createPlanner(React,store,today),backup:createBackup(React,store,today),financeInsight:insight.finance,insightReport:insight.insight})
+  const growth=createGrowth(React,store,today,lastDays)
+  const entries=Object.entries({...widgets,...createSuite(React,store,today,pages),route:growth.route,library:growth.library,board:growth.board,versions:growth.versions,trend:Trend,journal:Journal,...createPlanner(React,store,today),backup:createBackup(React,store,today),financeInsight:insight.finance})
   return function Desk({configured}) {
     const [paper,setPaper]=useState(()=>{try{return localStorage.getItem('workbench.layout')==='paper'}catch{return false}})
     const [prefs,savePrefs]=useState(()=>loadPrefs(pages.length))
@@ -146,6 +148,6 @@ export function createDesk(React, store, today, lastDays, widgets) {
               refresh(r=>r+1)
             }})))),
         page===0&&h(Summary,{day,hideMoney:prefs.hideMoney}),
-        h('footer',{className:'footer'},'个人工作台 v1.0 · 数据保存在本机'+(configured?' · 已开启云同步':''))))
+        h('footer',{className:'footer'},'个人工作台 v1.1 · 数据保存在本机'+(configured?' · 已开启云同步':''))))
   }
 }

@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px sol
 .desk {display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 .page-0,.page-1,.page-3 {grid-template-columns:minmax(0,1.75fr) minmax(325px,1fr)}
 .page-0 {grid-template-areas:"trend timer" "tasks habits" "links links"}
-.page-1 {grid-template-areas:"tasks habits"}
+.page-1 {grid-template-areas:"calendar calendar" "tasks habits"}
 .page-2 {grid-template-areas:"notes" "links"}
 .page-3 {grid-template-areas:"trend timer" "study study"}
 .page-4 {grid-template-areas:"finance"}
@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {outline:2px sol
   .desk,.paper .page-0 {grid-template-columns:minmax(0,1fr)}
   .page-0 {grid-template-areas:"trend" "timer" "tasks" "habits" "links"}
   .paper .page-0 {grid-template-areas:"tasks" "habits" "timer" "journal" "links"}
-  .page-1 {grid-template-areas:"tasks" "habits"}
+  .page-1 {grid-template-areas:"calendar" "tasks" "habits"}
   .page-3 {grid-template-areas:"study" "timer" "trend"}
   .headline {margin:17px 0}
   .headline h1 {font-size:22px}

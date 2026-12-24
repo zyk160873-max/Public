@@ -22,7 +22,7 @@ export function propose(tasks,date,start,count) {
 }
 export const homeLabels={tasks:'待办任务',timer:'番茄钟',trend:'专注趋势',habits:'习惯打卡',journal:'随手记',links:'快捷入口'}
 export const defaults={accent:'default',hideMoney:false,compact:false,home:[],start:0}
-export function loadPrefs(maxPage=12){
+export function loadPrefs(maxPage=9){
   try{
     const p=JSON.parse(localStorage.getItem('pw:layout-v1'))
     if(p&&Array.isArray(p.home)&&(!p.home.length||p.home.includes('tasks')&&p.home.includes('timer'))&&
@@ -85,7 +85,7 @@ export function createSuite(React,store,today,pages){
       }
       const table=new Map(chosen.map(t=>[t.id,t.time]))
       store.setState({todos:tasks.map(t=>table.has(t.id)?{...t,due:when,time:table.get(t.id)}:t)})
-      say('已安排 '+chosen.length+' 项任务，前往日历查看。');exclude([])
+      say('已安排 '+chosen.length+' 项任务，前往「待办日历」查看。');exclude([])
     }
     const overdue=tasks.filter(t=>!t.done&&t.due&&t.due<day)
     return section('智能排程',h('small',{className:'g-muted'},'本机计算'),

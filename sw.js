@@ -1,6 +1,6 @@
 ﻿const base = self.registration.scope
 const prefix = 'personal-workbench:' + base + ':'
-const version = prefix + 'v14'
+const version = prefix + 'v15'
 const files = ['index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
   'vendor/mammoth.browser.min.js','assets/app-v4.js','assets/tools.js',
   'assets/index-9yVi0gGJ.css','assets/tools.css','assets/desk.js','assets/insight.js','assets/insight.css','assets/suite.js','assets/suite.css','assets/growth.js','assets/growth.css','assets/planner.js','assets/backup.js','assets/planner.css','assets/desk.css','assets/forest.svg'].map(path=>new URL(path,base).href)

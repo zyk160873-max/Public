@@ -68,7 +68,7 @@ export function createPlanner(React,store,today) {
           h('div',{className:'task-detail'},h('small',null,t.time||'全天'),h(t.done?'del':'div',null,t.text)),
           !t.done&&h('button',{className:'text-btn',onClick:()=>focus(t)},'▷ 专注'))),
         !list.length&&h('div',{className:'empty'},'这一天还没有安排'),
-        h('p',null,'未安排日期的任务可在「待办」中补充日期。')))
+        h('p',null,'未安排日期的任务可在「待办日历」的任务列表里补充日期。')))
   }
 
   function Timer({timerRef,day}) {

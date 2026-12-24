@@ -1,6 +1,5 @@
-/* v0.8 数据中心：财务分析 + 个人数据报告 */
+/* 财务分析 */
 .page-4 {grid-template-areas:"finance" "financeInsight"}
-.page-9 {grid-template-areas:"insightReport"}
 .insight-panel {display:flex;flex-direction:column;gap:14px}
 .insight-tabs {display:inline-flex;gap:2px;padding:2px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;align-self:flex-start}
 .insight-tabs button {border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer}
